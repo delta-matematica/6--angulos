@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ángulos en Triángulos y s</title>
+<style>
+:root{
+  --navy:#071a33; --navy2:#0e315e; --cyan:#3fe7ff; --gold:#f6c343;
+  --white:#fff; --green:#2ee59d; --red:#ff7070;
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0; width:100%; height:100%; overflow:hidden;
+  font-family:Arial,sans-serif; font-weight:400; background:#061529; color:white;
+}
+body{display:flex;align-items:center;justify-content:center}
+#app{
+  width:100vw;height:56.25vw;max-width:177.78vh;max-height:100vh;position:relative;overflow:hidden;
+  background:radial-gradient(circle at 12% 8%,rgba(63,231,255,.22),transparent 26%),
+             radial-gradient(circle at 86% 20%,rgba(246,195,67,.16),transparent 23%),
+             linear-gradient(135deg,#061529,#0b2b52 50%,#081a34);
+}
+#app:before{
+  content:"";position:absolute;inset:0;opacity:.45;
+  background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+  background-size:42px 42px;pointer-events:none;
+}
+.screen{position:absolute;inset:0;padding:4vh 5vw;display:none;z-index:2}
+.screen.active{display:block}
+.center{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.card,.panel,.topic{
+  background:linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.07));
+  border:1px solid rgba(255,255,255,.18);border-radius:28px;box-shadow:0 24px 70px rgba(0,0,0,.30)
+}
+.card{width:min(88%,1120px);padding:3.2vh 4vw}
+.pill{
+  display:inline-block;border-radius:999px;padding:.62rem 1.15rem;
+  background:rgba(63,231,255,.12);border:1px solid rgba(63,231,255,.38);
+  color:var(--cyan);font-size:clamp(12px,1.25vw,17px);letter-spacing:.14em;font-weight:700
+}
+.title{
+  margin:2vh 0 1.2vh;font-size:clamp(36px,5.2vw,78px);line-height:1.04;
+  text-transform:uppercase;font-weight:800;text-shadow:0 12px 30px rgba(0,0,0,.35)
+}
+.gold{color:var(--gold)}
+.subtitle{font-size:clamp(15px,1.55vw,24px);line-height:1.35;color:#d7efff;max-width:82%;margin:auto}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:2vh}
+.small-title{font-size:clamp(23px,2.6vw,40px);font-weight:700;text-transform:uppercase}
+button{
+  border:0;cursor:pointer;border-radius:15px;padding:.82rem 1.35rem;
+  font-size:clamp(14px,1.18vw,19px);font-weight:700;box-shadow:0 12px 24px rgba(0,0,0,.24)
+}
+button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.primary{background:linear-gradient(135deg,#f0b429,#d99b16);color:#061529}
+.secondary{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);color:white}
+.green{background:linear-gradient(135deg,#22c77e,#12865d);color:white}
+.menu-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:2vw;margin-top:5vh;height:58%}
+.topic{padding:3vh 2.2vw;text-align:left;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer}
+.topic:hover{transform:translateY(-3px);background:linear-gradient(145deg,rgba(255,255,255,.20),rgba(255,255,255,.09))}
+.num{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(63,231,255,.16);color:var(--cyan);font-size:22px;font-weight:800;margin-bottom:1.8vh}
+.topic-title{font-size:clamp(21px,2.1vw,34px);font-weight:800;margin-bottom:1vh}
+.topic-desc,.helper{font-size:clamp(13px,1.18vw,19px);line-height:1.35;color:#dff5ff}
+.lesson-box{display:grid;grid-template-columns:1.05fr .95fr;gap:2vw;height:66%;margin-top:1.5vh;margin-bottom:10vh}
+.panel{padding:2vh 2vw}
+.concept-title{font-size:clamp(21px,2vw,33px);font-weight:700;color:var(--gold);margin-bottom:1.3vh}
+.concept-text{font-size:clamp(15px,1.35vw,23px);line-height:1.42;text-align:left;color:#eef9ff}
+.formula{display:inline-block;margin:1.2vh 0;padding:1vh 1.2vw;border-radius:16px;background:#eaf8ff;color:#061529;font-size:clamp(20px,1.85vw,31px);font-weight:700}
+.btn-row{display:flex;gap:1rem;justify-content:center;align-items:center;margin-top:2vh;flex-wrap:wrap}
+.lesson-bottom{position:absolute;left:0;right:0;bottom:6.6vh;z-index:16}
+.question-layout{display:grid;grid-template-columns:1.12fr .88fr;gap:1.5vw;height:67%;margin-top:2vh}
+.qbox{padding:1.7vh 1.55vw}
+.question-title{min-height:11vh;font-size:clamp(17px,1.55vw,25px);line-height:1.34;color:#f3fbff;font-weight:400;display:flex;align-items:flex-start}
+.answer-grid{display:grid;grid-template-columns:1fr;gap:1.05vh;margin-top:.5vh}
+.choice{
+  min-height:5.7vh;border-radius:15px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);
+  color:white;display:flex;align-items:center;justify-content:center;text-align:center;
+  font-size:clamp(18px,1.7vw,27px);font-weight:400;cursor:pointer
+}
+.choice:hover,.choice.selected{background:rgba(246,195,67,.22);border-color:var(--gold)}
+.choice.correct{background:rgba(46,229,157,.26);border-color:var(--green)}
+.choice.wrong{background:rgba(255,112,112,.25);border-color:var(--red)}
+.feedback{
+  margin-top:1.3vh;min-height:11vh;border-radius:18px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.13);
+  padding:.9vh 1vw;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  font-size:clamp(14px,1.25vw,20px);line-height:1.35;color:#eaf7ff
+}
+.solution{font-size:clamp(20px,1.9vw,32px);color:white;margin-top:.3vh}
+.qnums{position:absolute;left:5vw;right:5vw;bottom:6.3vh;display:none;justify-content:center;gap:.38rem;flex-wrap:wrap;z-index:16}
+.qnums.show{display:flex}
+.qnum{
+  width:clamp(30px,2.45vw,43px);height:clamp(30px,2.45vw,43px);padding:0;border-radius:10px;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:white;font-size:clamp(12px,1vw,16px)
+}
+.qnum.active{background:linear-gradient(135deg,#f0b429,#d99b16);color:#061529}
+.qnum.done{border-color:rgba(46,229,157,.72)}
+svg{width:100%;height:100%;max-height:100%}
+.angle-label{font-family:Arial,sans-serif;font-size:30px;font-weight:400;fill:white;text-anchor:middle;dominant-baseline:middle}
+.note-label{font-size:20px;fill:#dff8ff;font-weight:400;text-anchor:middle}
+.result-card{width:min(82%,980px);padding:5vh 4vw}
+.remark{font-size:clamp(28px,3.4vw,50px);font-weight:700;margin:2vh 0;color:#eaf7ff}
+.footer{position:absolute;bottom:1.2vh;left:0;width:100%;text-align:center;font-size:clamp(14px,1.25vw,20px);font-weight:400;color:rgba(255,255,255,.82);z-index:20}
+@media(max-aspect-ratio:16/9){#app{width:177.78vh;height:100vh}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<section id="home" class="screen active">
+  <div class="center">
+    <div class="card">
+      <div class="pill">LECCIÓN INTERACTIVA</div>
+      <div class="title">Ángulos en <span class="gold">triángulos</span><br>y <span class="gold">cuadriláteros</span></div>
+      <div class="subtitle">Explora, calcula y practica la suma de ángulos interiores con figuras claras y retroalimentación inmediata.</div>
+      <div class="btn-row"><button class="primary" onclick="show('menu')">COMENZAR</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="menu" class="screen">
+  <div class="header">
+    <div><div class="pill">ELIGE UNA SECCIÓN</div><div class="small-title">Menú principal</div></div>
+    <button class="secondary" onclick="show('home')">Inicio</button>
+  </div>
+  <div class="menu-grid">
+    <div class="topic" onclick="openLesson('tri')"><div><div class="num">1</div><div class="topic-title">Ángulos en triángulos</div><div class="topic-desc">Aprende y practica la suma de los ángulos interiores de un triángulo: 180°.</div></div><div class="helper">Ver sección</div></div>
+    <div class="topic" onclick="openLesson('quad')"><div><div class="num">2</div><div class="topic-title">Ángulos en cuadriláteros</div><div class="topic-desc">Aprende y practica la suma de los ángulos interiores de un cuadrilátero: 360°.</div></div><div class="helper">Ver sección</div></div>
+  </div>
+</section>
+
+<section id="lesson" class="screen">
+  <div class="header">
+    <div><div class="pill">EXPLICACIÓN</div><div class="small-title" id="lessonHead"></div></div>
+    <div></div>
+  </div>
+  <div class="lesson-box">
+    <div class="panel"><div class="concept-title">Idea principal</div><div class="concept-text" id="lessonText"></div></div>
+    <div class="panel" id="lessonFig"></div>
+  </div>
+  <div class="btn-row lesson-bottom"><button class="secondary" onclick="show('menu')">Menú</button><button class="primary" onclick="openDifficulty(currentTopic)">Practicar</button></div>
+</section>
+
+<section id="difficulty" class="screen">
+  <div class="header">
+    <div><div class="pill">NIVEL DE PRÁCTICA</div><div class="small-title">Elige la dificultad</div></div>
+    <button class="secondary" onclick="show('menu')">Menú</button>
+  </div>
+  <div class="center" style="height:76%">
+    <div class="card">
+      <div class="concept-title" style="text-align:center">¿Qué nivel quieres practicar?</div>
+      <div class="subtitle" id="diffText">Selecciona un nivel para comenzar.</div>
+      <div class="menu-grid" style="height:auto;grid-template-columns:repeat(2,1fr);margin-top:3vh">
+        <div class="topic" onclick="chooseDiff('easy')"><div><div class="num">1</div><div class="topic-title">Fácil</div><div class="topic-desc">Problemas directos para encontrar ángulos faltantes.</div></div></div>
+        <div class="topic" onclick="chooseDiff('hard')"><div><div class="num">2</div><div class="topic-title">Difícil</div><div class="topic-desc">Problemas con ángulos exteriores y razonamiento de varios pasos.</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="practice" class="screen">
+  <div class="header">
+    <div><div class="pill" id="badge">PRÁCTICA</div><div class="small-title" id="qHead">Pregunta</div></div>
+    <button class="secondary" onclick="show('menu')">Menú</button>
+  </div>
+  <div class="question-layout">
+    <div class="panel qbox">
+      <div class="question-title" id="qText"></div>
+      <div class="feedback" id="feedback">Selecciona una respuesta.</div>
+      <div class="btn-row" style="margin-top:1.2vh"><button class="green" onclick="check()">Responder</button><button class="primary" id="nextBtn" onclick="nextNormal()" style="display:none">Siguiente problema</button></div>
+    </div>
+    <div class="panel">
+      <div id="qFig" style="height:58%;margin-bottom:1.2vh"></div>
+      <div class="answer-grid" id="choices"></div>
+    </div>
+  </div>
+  <div class="qnums" id="qnums"></div>
+</section>
+
+<section id="complete" class="screen">
+  <div class="center">
+    <div class="card result-card">
+      <div class="pill">PRÁCTICA COMPLETADA</div>
+      <div class="remark">¡Muy bien!</div>
+      <div class="subtitle">Has terminado las 20 preguntas de práctica.</div>
+      <div class="btn-row"><button class="primary" onclick="restartCurrentSet()">Intentar otra vez</button><button class="secondary" onclick="show('menu')">Volver al menú</button></div>
+    </div>
+  </div>
+</section>
+
+<div class="footer">© 2026 Delta Matemática | Creado por Luis Ramos Jr. Todos los derechos reservados.</div>
+</div>
+
+<script>
+let currentTopic='tri', filter='mixed', difficulty='easy', q=null, selected=null, answered=false;
+let triSet=[], triIndex=0, triDone=[];
+let currentSetKind='triEasy';
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function fmt(n){return typeof n==='number'?(Number.isInteger(n)?String(n):n.toFixed(2).replace('.',',')):String(n).replace('.',',')}
+function choiceSet(ans){let arr=[ans], off=[-30,-20,-15,-10,-8,6,8,10,15,20,25,30];off.sort(()=>Math.random()-.5);for(const o of off){let v=+(ans+o).toFixed(1);if(v>0&&v<360&&!arr.includes(v)&&arr.length<4)arr.push(v)}return arr.sort(()=>Math.random()-.5)}
+function svgLabel(x,y,v){return `<text x="${x}" y="${y}" class="angle-label">${fmt(v)}°</text>`}
+function svgRaw(x,y,t){return `<text x="${x}" y="${y}" class="angle-label">${t}</text>`}
+function note(x,y,t){return `<text x="${x}" y="${y}" class="note-label">${t}</text>`}
+
+function tri(labels,style=1,right=false){
+  if(right) return rightTri(labels,style);
+  const S=[
+    {p:"70,320 450,320 300,55",l:[[135,280],[385,280],[300,145]]},
+    {p:"95,325 445,305 220,70",l:[[152,285],[360,268],[235,148]]},
+    {p:"70,300 420,325 360,90",l:[[145,268],[340,286],[338,160]]},
+    {p:"95,320 470,320 250,80",l:[[160,282],[392,282],[255,150]]}
+  ][style-1]||0;
+  return `<svg viewBox="0 0 520 390"><defs><linearGradient id="g${style}" x1="0" x2="1"><stop offset="0" stop-color="#35d9ff" stop-opacity=".35"/><stop offset="1" stop-color="#f6c343" stop-opacity=".30"/></linearGradient></defs><polygon points="${S.p}" fill="url(#g${style})" stroke="#fff" stroke-width="5"/>${svgLabel(S.l[0][0],S.l[0][1],labels[0])}${svgLabel(S.l[1][0],S.l[1][1],labels[1])}${svgLabel(S.l[2][0],S.l[2][1],labels[2])}</svg>`;
+}
+function rightTri(labels,style=1){
+  if(style===2){
+    return `<svg viewBox="0 0 520 390">
+      <defs><linearGradient id="r2" x1="0" x2="1"><stop offset="0" stop-color="#35d9ff" stop-opacity=".35"/><stop offset="1" stop-color="#f6c343" stop-opacity=".30"/></linearGradient></defs>
+      <polygon points="105,320 430,320 430,85" fill="url(#r2)" stroke="#fff" stroke-width="5"/>
+      <rect x="404" y="294" width="24" height="24" fill="none" stroke="#fff" stroke-width="4"/>
+      ${svgLabel(168,288,labels[0])}
+      ${svgLabel(398,172,labels[1])}
+      
+    </svg>`;
+  }
+  return `<svg viewBox="0 0 520 390">
+    <defs><linearGradient id="r1" x1="0" x2="1"><stop offset="0" stop-color="#35d9ff" stop-opacity=".35"/><stop offset="1" stop-color="#f6c343" stop-opacity=".30"/></linearGradient></defs>
+    <polygon points="95,320 95,90 420,320" fill="url(#r1)" stroke="#fff" stroke-width="5"/>
+    <rect x="97" y="295" width="24" height="24" fill="none" stroke="#fff" stroke-width="4"/>
+    ${svgLabel(132,168,labels[0])}
+    ${svgLabel(344,286,labels[1])}
+    
+  </svg>`;
+}
+
+function sq(x,y,s=22){
+  return `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="none" stroke="#fff" stroke-width="4"/>`;
+}
+
+function quad(a,b,c,d,shape='general',squareIdx=[]){
+  const defs = {
+    general:{
+      pts:"95,300 455,318 420,90 145,60",
+      pos:[[155,255],[395,265],[350,145],[185,135]],
+      note:''
+    },
+    trapezoid:{
+      pts:"110,305 450,305 370,120 180,120",
+      pos:[[160,257],[405,257],[345,160],[210,160]],
+      note:''
+    },
+    parallelogram:{
+      pts:"140,305 430,305 360,120 70,120",
+      pos:[[150,258],[385,258],[340,160],[105,160]],
+      note:''
+    },
+    rightTrapezoid:{
+      pts:"120,305 430,305 430,120 220,120",
+      pos:[[175,258],[395,258],[395,160],[250,160]],
+      note:' rectángulo',
+      squares:[[406,281],[406,120]]
+    }
+  };
+  const S = defs[shape] || defs.general;
+  const vals = [a,b,c,d];
+
+  function maybeLabel(idx){
+    if(squareIdx.includes(idx)) return '';
+    return svgLabel(S.pos[idx][0], S.pos[idx][1], vals[idx]);
+  }
+
+  let extraSquares = '';
+  if(shape === 'rightTrapezoid'){
+    extraSquares = S.squares.map(v => sq(v[0], v[1], 24)).join('');
+  } else if(squareIdx.length){
+    // Optional generic squares if ever needed later
+    const generic = [
+      [135,276],[381,284],[337,98],[167,87]
+    ];
+    extraSquares = squareIdx.map(i => sq(generic[i][0], generic[i][1], 22)).join('');
+  }
+
+  return `<svg viewBox="0 0 560 400">
+    <defs><linearGradient id="qg-${shape}" x1="0" x2="1">
+      <stop offset="0" stop-color="#35d9ff" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#f6c343" stop-opacity=".30"/>
+    </linearGradient></defs>
+    <polygon points="${S.pts}" fill="url(#qg-${shape})" stroke="#fff" stroke-width="5"/>
+    ${extraSquares}
+    ${maybeLabel(0)}${maybeLabel(1)}${maybeLabel(2)}${maybeLabel(3)}
+    
+  </svg>`;
+}
+function extTri(a,b){let x=a+b;return `<svg viewBox="0 0 560 390"><defs><linearGradient id="ex" x1="0" x2="1"><stop offset="0" stop-color="#35d9ff" stop-opacity=".35"/><stop offset="1" stop-color="#f6c343" stop-opacity=".30"/></linearGradient></defs><polygon points="75,315 415,315 285,70" fill="url(#ex)" stroke="#fff" stroke-width="5"/><line x1="415" y1="315" x2="530" y2="315" stroke="#fff" stroke-width="5"/>${svgLabel(150,255,a)}${svgLabel(290,145,b)}${svgLabel(493,238,'x')}</svg>`}
+
+function isoConceptFig(){
+  return `<svg viewBox="0 0 520 390">
+    <polygon points="260,70 105,320 415,320" fill="rgba(63,231,255,.25)" stroke="#fff" stroke-width="5"/>
+    <line x1="180" y1="195" x2="190" y2="205" stroke="#f6c343" stroke-width="5"/>
+    <line x1="340" y1="195" x2="330" y2="205" stroke="#f6c343" stroke-width="5"/>
+    
+  </svg>`;
+}
+
+function equiConceptFig(){
+  return `<svg viewBox="0 0 520 390">
+    <polygon points="260,70 115,320 405,320" fill="rgba(63,231,255,.25)" stroke="#fff" stroke-width="5"/>
+    <line x1="185" y1="195" x2="198" y2="204" stroke="#f6c343" stroke-width="5"/>
+    <line x1="335" y1="195" x2="322" y2="204" stroke="#f6c343" stroke-width="5"/>
+    <line x1="250" y1="320" x2="270" y2="320" stroke="#f6c343" stroke-width="5"/>
+    
+  </svg>`;
+}
+
+function isoEqualGivenFig(equalAngle){
+  return `<svg viewBox="0 0 520 390">
+    <polygon points="260,70 105,320 415,320" fill="rgba(63,231,255,.25)" stroke="#fff" stroke-width="5"/>
+    ${svgLabel(165,278,equalAngle)}${svgLabel(355,278,equalAngle)}${svgLabel(260,145,'x')}
+    
+  </svg>`;
+}
+
+function isoVertexGivenFig(vertexAngle){
+  return `<svg viewBox="0 0 520 390">
+    <polygon points="260,70 105,320 415,320" fill="rgba(63,231,255,.25)" stroke="#fff" stroke-width="5"/>
+    ${svgLabel(165,278,'x')}${svgLabel(355,278,'x')}${svgLabel(260,145,vertexAngle)}
+    
+  </svg>`;
+}
+
+function noFigurePrompt(text){
+  return `<div style="height:100%;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(24px,2.4vw,40px);color:#eaf7ff;line-height:1.25;padding:2vw;">${text}</div>`;
+}
+
+
+
+
+function conceptTriABC(){
+  return `<div style="display:flex;justify-content:center;align-items:center;margin-top:1.2vh;">
+    <svg viewBox="0 0 360 220" style="width:100%;max-width:300px;height:auto;">
+      <polygon points="180,25 55,185 305,185" fill="rgba(63,231,255,.18)" stroke="#ffffff" stroke-width="4"/>
+      <text x="120" y="145" class="angle-label" style="font-size:26px;">A</text>
+      <text x="240" y="145" class="angle-label" style="font-size:26px;">B</text>
+      <text x="180" y="80" class="angle-label" style="font-size:26px;">C</text>
+    </svg>
+  </div>`;
+}
+
+function conceptQuadABCD(){
+  return `<div style="display:flex;justify-content:center;align-items:center;margin-top:1.2vh;">
+    <svg viewBox="0 0 380 230" style="width:100%;max-width:310px;height:auto;">
+      <polygon points="85,175 300,185 270,45 120,35" fill="rgba(63,231,255,.18)" stroke="#ffffff" stroke-width="4"/>
+      <text x="125" y="145" class="angle-label" style="font-size:25px;">A</text>
+      <text x="255" y="150" class="angle-label" style="font-size:25px;">B</text>
+      <text x="230" y="85" class="angle-label" style="font-size:25px;">C</text>
+      <text x="150" y="80" class="angle-label" style="font-size:25px;">D</text>
+    </svg>
+  </div>`;
+}
+
+function openLesson(t){
+  currentTopic=t;
+  document.getElementById('lessonHead').textContent=t==='tri'?'Ángulos en triángulos':'Ángulos en cuadriláteros';
+  if(t==='tri'){
+    lessonText.innerHTML=`En todo triángulo, la suma de los tres ángulos interiores siempre es:<br><span class="formula">A + B + C = 180°</span><br>Para encontrar un ángulo faltante, resta de 180° los ángulos que ya conoces.` + conceptTriABC();
+    lessonFig.innerHTML=tri([68,47,'x'],1);
+  }else{
+    lessonText.innerHTML=`En todo cuadrilátero, la suma de los cuatro ángulos interiores siempre es:<br><span class="formula">A + B + C + D = 360°</span><br>Para encontrar un ángulo faltante, resta de 360° los ángulos conocidos.` + conceptQuadABCD();
+    lessonFig.innerHTML=quad(95,115,70,'x','trapezoid');
+  }
+  show('lesson');
+}
+function openDifficulty(t){
+  filter=t;
+  if(t==='tri') return startTriCombined();
+  if(t==='quad') return startQuadSet();
+  return startMixedSet();
+}
+function chooseDiff(d){if(filter==='tri')return startTriCombined();if(filter==='quad')return startQuadSet();return startMixedSet();}
+
+
+function makeRightLabels(given1, given2, missing, style){
+  const x = 180 - given1 - given2;
+  if(style === 2){
+    // style 2 right angle at bottom-right; labels are [bottom-left acute, top-right acute]
+    if(missing === 1) return ['x', given2];
+    if(missing === 2) return [given2, 'x'];
+    return [given1, given2];
+  }else{
+    // style 1 right angle at bottom-left; labels are [top-left acute, bottom-right acute]
+    if(missing === 1) return ['x', given2];
+    if(missing === 2) return [given2, 'x'];
+    return [given1, given2];
+  }
+}
+
+function makeTriSet(){
+ const data=[
+  {a:55,b:65,m:3,s:1},{a:48,b:72,m:1,s:2},{a:35,b:80,m:2,s:3},
+  {a:90,b:38,m:2,r:1},{a:40,b:75,m:1,s:4},{a:67,b:43,m:2,s:1},
+  {a:90,b:56,m:1,r:2},{a:38,b:92,m:1,s:2},{a:70,b:45,m:2,s:3},
+  {a:52,b:68,m:3,s:4},{a:90,b:27,m:3,r:1},{a:83,b:37,m:2,s:1},
+  {a:42.5,b:63.5,m:3,s:2},{a:58.5,b:71.5,m:1,s:4},{abc:true,A:54.5,B:62.5,C:63}
+ ];
+ return data.map((o,i)=>{
+   if(o.abc)return {ans:180,choices:[180,170,360,160],fig:`<svg viewBox="0 0 520 390"><polygon points="95,320 445,305 220,70" fill="rgba(63,231,255,.25)" stroke="#fff" stroke-width="5"/>${svgRaw(160,275,'A')}${svgRaw(360,255,'B')}${svgRaw(230,155,'C')}</svg>`,txt:'En el triángulo, los ángulos están etiquetados como A, B y C. ¿Cuál es el valor de A + B + C?',sol:`A + B + C = ${fmt(o.A)}° + ${fmt(o.B)}° + ${fmt(o.C)}° = 180°`};
+   let x=180-o.a-o.b;
+   let lab=o.m===1?['x',o.a,o.b]:o.m===2?[o.a,'x',o.b]:[o.a,o.b,'x'];
+   let fig=o.r ? rightTri(makeRightLabels(o.a,o.b,o.m,o.r),o.r) : tri(lab,o.s);
+   return {ans:x,choices:choiceSet(x),fig:fig,txt:'Observa el triángulo. Dos ángulos están dados. ¿Cuánto mide el ángulo faltante?',sol:`x = 180° - ${fmt(o.a)}° - ${fmt(o.b)}° = ${fmt(x)}°`};
+ });
+}
+
+function makeTriHardSet(){
+  const Q = [];
+
+  function addMissing(a,b,style=1){
+    const x = 180-a-b;
+    Q.push({
+      ans:x,
+      choices:choiceSet(x),
+      fig:tri([a,b,'x'],style),
+      txt:'Encuentra el valor del ángulo faltante.',
+      sol:`x = 180° - ${fmt(a)}° - ${fmt(b)}° = ${fmt(x)}°`
+    });
+  }
+
+  function addIsoEqual(equalAngle){
+    const x = 180 - 2*equalAngle;
+    Q.push({
+      ans:x,
+      choices:choiceSet(x),
+      fig:isoEqualGivenFig(equalAngle),
+      txt:'El triángulo es isósceles. Encuentra el valor del ángulo faltante.',
+      sol:`x = 180° - ${fmt(equalAngle)}° - ${fmt(equalAngle)}° = ${fmt(x)}°`
+    });
+  }
+
+  function addIsoVertex(vertexAngle){
+    const x = (180 - vertexAngle)/2;
+    Q.push({
+      ans:x,
+      choices:choiceSet(x),
+      fig:isoVertexGivenFig(vertexAngle),
+      txt:'El triángulo es isósceles. Encuentra el valor de cada ángulo igual.',
+      sol:`x = (180° - ${fmt(vertexAngle)}°) ÷ 2 = ${fmt(x)}°`
+    });
+  }
+
+  // Type 1: Find the third angle.
+  addMissing(48,67,1);
+  addMissing(52,74,2);
+  addMissing(36,89,3);
+  addMissing(41,58,4);
+
+  // Type 2: Concept of isosceles triangle.
+  Q.push({
+    ans:'Un triángulo con dos lados iguales',
+    choices:[
+      'Un triángulo con tres lados iguales',
+      'Un triángulo con dos lados iguales',
+      'Un triángulo con tres ángulos rectos',
+      'Un triángulo con todos los lados diferentes'
+    ],
+    fig:isoConceptFig(),
+    txt:'¿Qué es un triángulo isósceles?',
+    sol:'Un triángulo isósceles tiene dos lados iguales.'
+  });
+
+  // Type 3: Isosceles triangle with two equal angles given.
+  addIsoEqual(72);
+  addIsoEqual(65);
+  addIsoEqual(58);
+  addIsoEqual(74);
+
+  // Type 4: Isosceles triangle with the third angle given.
+  addIsoVertex(40);
+  addIsoVertex(50);
+  addIsoVertex(64);
+  addIsoVertex(36);
+
+  // Type 5: Concept of equilateral triangle.
+  Q.push({
+    ans:'Un triángulo con tres lados iguales',
+    choices:[
+      'Un triángulo con dos lados iguales',
+      'Un triángulo con un ángulo recto',
+      'Un triángulo con tres lados iguales',
+      'Un triángulo con todos los lados diferentes'
+    ],
+    fig:equiConceptFig(),
+    txt:'¿Qué es un triángulo equilátero?',
+    sol:'Un triángulo equilátero tiene tres lados iguales.'
+  });
+
+  // Type 6: Possible angles of a triangle.
+  Q.push({
+    ans:'35°, 55°, 90°',
+    choices:[
+      '40°, 60°, 70°',
+      '50°, 50°, 90°',
+      '35°, 55°, 90°',
+      '45°, 55°, 85°'
+    ],
+    fig:noFigurePrompt('Los ángulos de un triángulo deben sumar 180°.'),
+    txt:'¿Cuál de las siguientes opciones muestra ángulos posibles de un triángulo?',
+    sol:'35° + 55° + 90° = 180°'
+  });
+
+  return Q;
+}
+
+function startTriHard(){
+  currentSetKind='triHard';
+  triSet=makeTriHardSet();
+  triIndex=0;
+  triDone=Array(triSet.length).fill(false);
+  buildNums();
+  badge.textContent='TRIÁNGULOS · DIFÍCIL';
+  loadTri(0);
+  show('practice');
+}
+
+
+function makeTriCombinedSet(){
+  const Q = makeTriSet();
+
+  function addMissing(a,b,style=1){
+    const x = 180-a-b;
+    Q.push({
+      ans:x,
+      choices:choiceSet(x),
+      fig:tri([a,b,'x'],style),
+      txt:'Encuentra el valor del ángulo faltante.',
+      sol:`x = 180° - ${fmt(a)}° - ${fmt(b)}° = ${fmt(x)}°`
+    });
+  }
+
+  function addIsoEqual(equalAngle){
+    const x = 180 - 2*equalAngle;
+    Q.push({
+      ans:x,
+      choices:choiceSet(x),
+      fig:isoEqualGivenFig(equalAngle),
+      txt:'El triángulo es isósceles. Encuentra el valor del ángulo faltante.',
+      sol:`x = 180° - ${fmt(equalAngle)}° - ${fmt(equalAngle)}° = ${fmt(x)}°`
+    });
+  }
+
+  function addIsoVertex(vertexAngle){
+    const x = (180 - vertexAngle)/2;
+    Q.push({
+      ans:x,
+      choices:choiceSet(x),
+      fig:isoVertexGivenFig(vertexAngle),
+      txt:'El triángulo es isósceles. Encuentra el valor de cada ángulo igual.',
+      sol:`x = (180° - ${fmt(vertexAngle)}°) ÷ 2 = ${fmt(x)}°`
+    });
+  }
+
+  // Add 5 more questions to make 20.
+  addMissing(48,67,1);
+  addMissing(52,74,2);
+  addIsoEqual(72);
+  addIsoVertex(40);
+  Q.push({
+    ans:'35°, 55°, 90°',
+    choices:[
+      '40°, 60°, 70°',
+      '50°, 50°, 90°',
+      '35°, 55°, 90°',
+      '45°, 55°, 85°'
+    ],
+    fig:noFigurePrompt('Los ángulos de un triángulo deben sumar 180°.'),
+    txt:'¿Cuál de las siguientes opciones muestra ángulos posibles de un triángulo?',
+    sol:'35° + 55° + 90° = 180°'
+  });
+
+  return Q.slice(0,20);
+}
+
+function startTriCombined(){
+  currentSetKind='triCombined';
+  triSet=makeTriCombinedSet();
+  triIndex=0;
+  triDone=Array(triSet.length).fill(false);
+  buildNums();
+  badge.textContent='TRIÁNGULOS';
+  loadTri(0);
+  show('practice');
+}
+
+function makeMixedSet(){
+  const T = makeTriCombinedSet();
+  const Q = makeQuadSet();
+  const mixed = [];
+  for(let i=0;i<10;i++){
+    mixed.push(T[i]);
+    mixed.push(Q[i]);
+  }
+  return mixed;
+}
+
+function startMixedSet(){
+  currentSetKind='mixed';
+  triSet=makeMixedSet();
+  triIndex=0;
+  triDone=Array(triSet.length).fill(false);
+  buildNums();
+  badge.textContent='PROBLEMAS MIXTOS';
+  loadTri(0);
+  show('practice');
+}
+
+function startTriEasy(){currentSetKind='triEasy';triSet=makeTriSet();triIndex=0;triDone=Array(15).fill(false);buildNums();badge.textContent='TRIÁNGULOS · FÁCIL';loadTri(0);show('practice')}
+function buildNums(){qnums.innerHTML='';qnums.classList.add('show');for(let i=0;i<triSet.length;i++){let b=document.createElement('button');b.className='qnum';b.textContent=i+1;b.onclick=()=>loadTri(i);qnums.appendChild(b)}}
+function updateNums(){[...qnums.children].forEach((b,i)=>{b.classList.toggle('active',i===triIndex);b.classList.toggle('done',triDone[i])})}
+function loadTri(i){triIndex=i;setQ(triSet[i]);qHead.textContent=`Pregunta ${i+1} de 15`;updateNums()}
+function nextTri(){triIndex<triSet.length-1?loadTri(triIndex+1):show('complete')}
+
+
+
+function genQuadMissingGeneral(a,b,c,shape='general'){
+  const x = 360 - a - b - c;
+  return {
+    ans:x,
+    choices:choiceSet(x),
+    fig:quad(a,b,c,'x',shape),
+    txt:'Los ángulos de un cuadrilátero son A, B, C y x. Encuentra el valor de x.',
+    sol:`x = 360° - ${a}° - ${b}° - ${c}° = ${x}°`
+  };
+}
+
+function genQuadGeneral(){
+  let a,b,c,x;
+  do{
+    a = 55 + Math.floor(Math.random()*66);
+    b = 60 + Math.floor(Math.random()*71);
+    c = 50 + Math.floor(Math.random()*76);
+    x = 360 - a - b - c;
+  }while(x < 35 || x > 145);
+  return genQuadMissingGeneral(a,b,c,'general');
+}
+
+function genQuadTrapezoid(){
+  let a,b,c,x;
+  do{
+    a = 50 + Math.floor(Math.random()*61);
+    b = 70 + Math.floor(Math.random()*51);
+    c = 60 + Math.floor(Math.random()*61);
+    x = 360 - a - b - c;
+  }while(x < 35 || x > 145);
+  return {
+    ans:x,
+    choices:choiceSet(x),
+    fig:quad(a,b,c,'x','trapezoid'),
+    txt:'Los ángulos de un trapecio son A, B, C y x. Encuentra el valor de x.',
+    sol:`x = 360° - ${a}° - ${b}° - ${c}° = ${x}°`
+  };
+}
+
+
+function parallelogramOneGivenFig(givenAngle, xPosition='adjacent'){
+  // xPosition: 'adjacent' means x is the consecutive angle; 'opposite' means x is the opposite angle.
+  const xLabel = xPosition === 'opposite'
+    ? svgLabel(340,160,'x')
+    : svgLabel(385,258,'x');
+
+  return `<svg viewBox="0 0 560 400">
+    <defs><linearGradient id="paraOne" x1="0" x2="1">
+      <stop offset="0" stop-color="#35d9ff" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#f6c343" stop-opacity=".30"/>
+    </linearGradient></defs>
+    <polygon points="140,305 430,305 360,120 70,120" fill="url(#paraOne)" stroke="#fff" stroke-width="5"/>
+    ${svgLabel(150,258,givenAngle)}
+    ${xLabel}
+    
+  </svg>`;
+}
+
+function genParaAdjacentOneGiven(givenAngle){
+  const x = 180 - givenAngle;
+  return {
+    ans:x,
+    choices:choiceSet(x),
+    fig:parallelogramOneGivenFig(givenAngle,'adjacent'),
+    txt:'En el paralelogramo, se da un ángulo. Encuentra el valor de x.',
+    sol:`x = 180° - ${fmt(givenAngle)}° = ${fmt(x)}°`
+  };
+}
+
+function genParaOppositeOneGiven(givenAngle){
+  const x = givenAngle;
+  return {
+    ans:x,
+    choices:choiceSet(x),
+    fig:parallelogramOneGivenFig(givenAngle,'opposite'),
+    txt:'En el paralelogramo, se da un ángulo. Encuentra el valor de x.',
+    sol:`x = ${fmt(givenAngle)}°`
+  };
+}
+
+function genQuadParallelogram(){
+  let a = 50 + Math.floor(Math.random()*71);
+  if(a === 90) a = 100;
+  return Math.random() < 0.5 ? genParaAdjacentOneGiven(a) : genParaOppositeOneGiven(a);
+}
+
+function genQuadRightTrapezoid(){
+  let d = 45 + Math.floor(Math.random()*61);
+  let x = 180 - d;
+  return {
+    ans:x,
+    choices:choiceSet(x),
+    fig:quad('x',90,90,d,'rightTrapezoid',[1,2]),
+    txt:'Encuentra el ángulo faltante en el trapecio rectángulo.',
+    sol:`x = 360° - 90° - 90° - ${d}° = ${x}°`
+  };
+}
+
+function genQuadPossibleAngles1(){
+  return {
+    ans:'80°, 95°, 100°, 85°',
+    choices:[
+      '80°, 95°, 100°, 85°',
+      '90°, 90°, 100°, 90°',
+      '70°, 80°, 90°, 100°',
+      '60°, 75°, 90°, 120°'
+    ],
+    fig:noFigurePrompt('Los ángulos interiores de un cuadrilátero deben sumar 360°.'),
+    txt:'¿Cuál de las siguientes opciones muestra ángulos posibles de un cuadrilátero?',
+    sol:'80° + 95° + 100° + 85° = 360°'
+  };
+}
+
+function genQuadPossibleAngles2(){
+  return {
+    ans:'65°, 75°, 100°, 120°',
+    choices:[
+      '70°, 80°, 95°, 100°',
+      '65°, 75°, 100°, 120°',
+      '90°, 90°, 90°, 100°',
+      '50°, 60°, 70°, 90°'
+    ],
+    fig:noFigurePrompt('Recuerda: A + B + C + D = 360°.'),
+    txt:'¿Qué conjunto de ángulos puede formar un cuadrilátero?',
+    sol:'65° + 75° + 100° + 120° = 360°'
+  };
+}
+
+function genNormal(){
+  if(filter==='tri' && difficulty==='hard'){
+    let a = 40 + Math.floor(Math.random()*35),
+        b = 35 + Math.floor(Math.random()*35),
+        x = a + b;
+    return {
+      ans:x,
+      choices:choiceSet(x),
+      fig:extTri(a,b),
+      txt:'Encuentra el valor del ángulo faltante.',
+      sol:`x = ${a}° + ${b}° = ${x}°`
+    };
+  }
+
+  if(filter==='quad' || (filter==='mixed' && Math.random()>.5)){
+    const gens = [genQuadGeneral, genQuadTrapezoid, genQuadParallelogram, genQuadRightTrapezoid];
+    return gens[Math.floor(Math.random()*gens.length)]();
+  }
+
+  let a=45,b=65,x=70;
+  return {
+    ans:x,
+    choices:choiceSet(x),
+    fig:tri([a,b,'x'],2),
+    txt:'Encuentra el ángulo faltante en el triángulo.',
+    sol:`x = 180° - ${a}° - ${b}° = ${x}°`
+  };
+}
+
+
+function decimalChoices(ans){
+  const base = Number(ans.toFixed(2));
+  const options = [
+    base,
+    Number((base + 5).toFixed(2)),
+    Number((base - 5).toFixed(2)),
+    Number((base + 10).toFixed(2))
+  ].filter(v => v > 0 && v < 360);
+
+  while(options.length < 4){
+    let v = Number((base + (Math.floor(Math.random()*21)-10)).toFixed(2));
+    if(v > 0 && v < 360 && !options.includes(v)) options.push(v);
+  }
+
+  return options.slice(0,4).sort(()=>Math.random()-.5);
+}
+
+function genQuadDecimal1(){
+  const a = 82.45, b = 96.30, c = 103.15;
+  const x = Number((360 - a - b - c).toFixed(2));
+  return {
+    ans:x,
+    choices:decimalChoices(x),
+    fig:quad(a,b,c,'x','general'),
+    txt:'Los ángulos de un cuadrilátero son A, B, C y x. Encuentra el valor de x.',
+    sol:`x = 360° - ${fmt(a)}° - ${fmt(b)}° - ${fmt(c)}° = ${fmt(x)}°`
+  };
+}
+
+function genQuadDecimal2(){
+  const a = 74.25, b = 112.50, c = 88.75;
+  const x = Number((360 - a - b - c).toFixed(2));
+  return {
+    ans:x,
+    choices:decimalChoices(x),
+    fig:quad(a,b,c,'x','trapezoid'),
+    txt:'Los ángulos de un trapecio son A, B, C y x. Encuentra el valor de x.',
+    sol:`x = 360° - ${fmt(a)}° - ${fmt(b)}° - ${fmt(c)}° = ${fmt(x)}°`
+  };
+}
+
+function genQuadDecimal3(){
+  const a = 67.80, b = 121.35, c = 93.40;
+  const x = Number((360 - a - b - c).toFixed(2));
+  return {
+    ans:x,
+    choices:decimalChoices(x),
+    fig:quad(a,b,c,'x','general'),
+    txt:'Los ángulos de un cuadrilátero son A, B, C y x. Encuentra el valor de x.',
+    sol:`x = 360° - ${fmt(a)}° - ${fmt(b)}° - ${fmt(c)}° = ${fmt(x)}°`
+  };
+}
+
+function makeQuadSet(){
+  const Q = [];
+
+  // Type 1: A, B, C and x are given in a quadrilateral figure; find x.
+  Q.push(genQuadMissingGeneral(80,95,100,'general'));
+  Q.push(genQuadMissingGeneral(65,115,90,'trapezoid'));
+  Q.push(genQuadMissingGeneral(72,88,125,'general'));
+  Q.push(genQuadMissingGeneral(105,70,95,'trapezoid'));
+  Q.push(genQuadMissingGeneral(55,130,85,'general'));
+  Q.push(genQuadMissingGeneral(92,78,110,'trapezoid'));
+  Q.push(genQuadMissingGeneral(68,102,115,'general'));
+  Q.push(genQuadMissingGeneral(120,75,82,'trapezoid'));
+
+  // Parallelogram problems: only one given angle and one variable angle x.
+  Q.push(genParaAdjacentOneGiven(65));
+  Q.push(genParaOppositeOneGiven(118));
+  Q.push(genParaAdjacentOneGiven(104));
+
+  // Other quadrilateral forms.
+  Q.push(genQuadRightTrapezoid());
+  Q.push(genQuadRightTrapezoid());
+
+  // Later questions: decimal angle measures with comma notation.
+  Q.push(genQuadDecimal1());
+  Q.push(genQuadDecimal2());
+  Q.push(genQuadDecimal3());
+
+  // Type 2: Choose the possible set of angles of a quadrilateral.
+  Q.push(genQuadPossibleAngles1());
+  Q.push(genQuadPossibleAngles2());
+
+  // Fill up to 20 with varied randomized quadrilateral figures.
+  const gens = [genQuadGeneral, genQuadTrapezoid, genQuadParallelogram, genQuadRightTrapezoid];
+  while(Q.length < 20){
+    Q.push(gens[Q.length % gens.length]());
+  }
+
+  return Q.slice(0,20);
+}
+
+function startQuadSet(){
+  currentSetKind = 'quadCombined';
+  triSet = makeQuadSet();
+  triIndex = 0;
+  triDone = Array(triSet.length).fill(false);
+  buildNums();
+  badge.textContent = 'CUADRILÁTEROS';
+  loadTri(0);
+  show('practice');
+}
+
+function restartCurrentSet(){
+  if(currentSetKind === 'quadCombined') return startQuadSet();
+  if(currentSetKind === 'mixed') return startMixedSet();
+  return startTriCombined();
+}
+
+function startNormal(){qnums.classList.remove('show');badge.textContent=difficulty==='hard'?'PRÁCTICA DIFÍCIL':'PRÁCTICA FÁCIL';nextNormal();show('practice')}
+function nextNormal(){setQ(genNormal());qHead.textContent='Pregunta interactiva'}
+
+function setQ(obj){
+ q=obj;selected=null;answered=false;qText.textContent=obj.txt;qFig.innerHTML=obj.fig;feedback.textContent='Selecciona una respuesta.';nextBtn.style.display='none';
+ choices.innerHTML='';obj.choices.forEach((v,i)=>{let d=document.createElement('div');d.className='choice';let isNum=typeof v==='number';d.textContent=String.fromCharCode(65+i)+'. '+fmt(v)+(isNum?'°':'');d.onclick=()=>{if(answered)return;document.querySelectorAll('.choice').forEach(c=>c.classList.remove('selected'));d.classList.add('selected');selected=v};choices.appendChild(d)})
+}
+function check(){
+ if(selected===null){feedback.textContent='Por favor, selecciona una alternativa.';return}
+ answered=true;[...choices.children].forEach((c,i)=>{let v=q.choices[i];if(v===q.ans)c.classList.add('correct');if(v===selected&&v!==q.ans)c.classList.add('wrong')});
+ feedback.innerHTML=(selected===q.ans?'✅ Muy bien.':'❌ Revisa la suma de ángulos.')+`<div class="solution">${q.sol}</div>`;
+ if(qnums.classList.contains('show')){triDone[triIndex]=true;updateNums();nextBtn.textContent=triIndex<triSet.length-1?'Siguiente':'Terminar';nextBtn.onclick=nextTri}else{nextBtn.textContent='Siguiente problema';nextBtn.onclick=nextNormal}
+ nextBtn.style.display='inline-block';
+}
+</script>
+</body>
+</html>
